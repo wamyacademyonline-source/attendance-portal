@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Attendance Portal 2025</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            text-align: center;
+        }
+        img.logo {
+            width: 150px;
+            margin-bottom: 10px;
+        }
+        h2, h3 {
+            margin: 5px;
+        }
+        .info-table {
+            margin: 20px auto;
+            border-collapse: collapse;
+            width: 60%;
+        }
+        .info-table td {
+            border: 1px solid #000;
+            padding: 10px;
+            text-align: left;
+            font-weight: bold;
+        }
+        .info-table input, .info-table select {
+            width: 95%;
+            padding: 5px;
+        }
+        .student-list {
+            margin: 20px auto;
+            text-align: left;
+            width: 60%;
+        }
+        .student {
+            margin: 5px 0;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+        }
+        .record {
+            margin-top: 30px;
+            border-top: 1px solid #ccc;
+            padding-top: 10px;
+            text-align: left;
+            width: 60%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- School Logo and Header -->
+    <div style="text-align: center; margin-bottom: 20px;">
+        <img src="wamy-logo.png" class="logo" alt="Wamy Academy Logo">
+        <h2><u>WAMY ACADEMY NAIROBI</u></h2>
+        <h3><u>STUDENT ATTENDANCE PORTAL 2025</u></h3>
+    </div>
+
+    <!-- Info Table -->
+    <form id="classInfoForm">
+        <table class="info-table">
+            <tr>
+                <td>Grade:</td>
+                <td>
+                    <select id="grade" required>
+                        <option value="">-- Select Grade --</option>
+                        <option value="Play Group">Play Group</option>
+                        <option value="PP1">PP1</option>
+                        <option value="PP2">PP2</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10</option>
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td>Stream:</td>
+                <td>
+                    <select id="stream" required>
+                        <option value="">-- Select Stream --</option>
+                        <option value="East">East</option>
+                        <option value="West">West</option>
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td>Total:</td>
+                <td><input type="number" id="total" min="0" placeholder="Enter total students" required></td>
+            </tr>
+            <tr>
+                <td>Boys:</td>
+                <td><input type="number" id="boys" min="0" placeholder="Enter number of boys" required></td>
+            </tr>
+            <tr>
+                <td>Girls:</td>
+                <td><input type="number" id="girls" min="0" placeholder="Enter number of girls" required></td>
+            </tr>
+        </table>
+        <button type="submit">Submit Class Info</button>
+    </form>
+
+    <!-- Name Input -->
+    <div id="nameSection" style="display: none;">
+        <label>Enter student names (comma-separated):</label><br>
+        <input type="text" id="nameInput" style="width: 60%; padding: 8px;" placeholder="e.g. Alice, Bob, Charlie">
+        <button onclick="generateList()">Generate List</button>
+    </div>
+
+    <!-- Attendance Form -->
+    <form id="attendanceForm" style="display: none;">
+        <h3>Mark Attendance</h3>
+        <div id="studentList" class="student-list"></div>
+        <button type="submit">Submit Attendance</button>
+    </form>
+
+    <!-- Records -->
+    <div class="record">
+        <h3>Attendance Records</h3>
+        <div id="records"></div>
+    </div>
+
+    <script>
+        let currentNames = [];
+        let classMeta = {};
+
+        // Handle class info submission
+        document.getElementById("classInfoForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            classMeta = {
+                grade: document.getElementById("grade").value,
+                stream: document.getElementById("stream").value,
+                total: document.getElementById("total").value,
+                boys: document.getElementById("boys").value,
+                girls: document.getElementById("girls").value,
+            };
+
+            alert("Class info submitted successfully!");
+            document.getElementById("nameSection").style.display = "block";
+        });
+
+        // Generate student list
+        function generateList() {
+            const input = document.getElementById("nameInput").value;
+            currentNames = input.split(",").map(name => name.trim()).filter(name => name !== "");
+            const studentList = document.getElementById("studentList");
+            studentList.innerHTML = "";
+
+            currentNames.forEach(name => {
+                const div = document.createElement("div");
+                div.className = "student";
+                div.innerHTML = `
+                    <label>
+                        <input type="checkbox" name="${name}" checked>
+                        ${name}
+                    </label>
+                `;
+                studentList.appendChild(div);
+            });
+
+            document.getElementById("attendanceForm").style.display = "block";
+        }
+
+        // Handle attendance submission
+        document.getElementById("attendanceForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+            const attendance = {};
+
+            currentNames.forEach(name => {
+                attendance[name] = formData.has(name) ? "Present" : "Absent";
+            });
+
+            const date = new Date().toLocaleDateString();
+
+            const records = JSON.parse(localStorage.getItem("attendanceRecords") || "[]");
+
+            records.push({ date, meta: classMeta, attendance });
+            localStorage.setItem("attendanceRecords", JSON.stringify(records));
+
+            alert("Attendance recorded!");
+            displayRecords();
+        });
+
+        // Display attendance records
+        function displayRecords() {
+            const recordsDiv = document.getElementById("records");
+            const records = JSON.parse(localStorage.getItem("attendanceRecords") || "[]");
+
+            recordsDiv.innerHTML = "";
+
+            records.forEach(record => {
+                const div = document.createElement("div");
+                div.innerHTML = `
+                    <strong>${record.date}</strong><br>
+                    Grade: ${record.meta.grade}, Stream: ${record.meta.stream}<br>
+                    Total: ${record.meta.total}, Boys: ${record.meta.boys}, Girls: ${record.meta.girls}<br>
+                    <u>Attendance:</u><br>
+                `;
+                for (const [name, status] of Object.entries(record.attendance)) {
+                    div.innerHTML += `${name}: ${status}<br>`;
+                }
+                div.innerHTML += "<hr>";
+                recordsDiv.appendChild(div);
+            });
+        }
+
+        // Load existing records
+        displayRecords();
+    </script>
+
+</body>
+</html>
